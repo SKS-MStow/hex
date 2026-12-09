@@ -25,6 +25,7 @@ mod cohere_spellings;
 mod cohere_v2;
 mod confirm_cancel;
 mod dictation_menu;
+mod dictation_mic;
 mod failures;
 mod french;
 mod history;
@@ -461,6 +462,7 @@ pub(super) fn all_translations() -> impl Iterator<Item = &'static (&'static str,
         .chain(classic_indicator::TRANSLATIONS)
         .chain(meet_app::TRANSLATIONS)
         .chain(bluetooth_warm::TRANSLATIONS)
+        .chain(dictation_mic::TRANSLATIONS)
         .chain(airpods_direct::TRANSLATIONS)
         .chain(airpods_stereo::TRANSLATIONS)
         .chain(meeting_events::TRANSLATIONS)
