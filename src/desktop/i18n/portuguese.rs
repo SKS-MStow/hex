@@ -196,6 +196,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Say \"comma\", \"colon\", \"hashtag\", \"underscore\", or \"slash\" to insert the symbol joined to its words", "Diga “comma”, “colon”, “hashtag”, “underscore” ou “slash” para inserir o símbolo junto às palavras"),
     ("Remove filler words", "Remover vícios de linguagem"),
     ("Remove filler words such as um and uh from dictations, without an AI model", "Remove dos ditados vícios de linguagem como “um” e “uh”, sem um modelo de IA"),
+    ("Clean up Italian", "Limpar o italiano"),
+    ("Remove ehm, uhm, and mmm from Italian dictations and fix slips like perchè and pò, without an AI model", "Remove ehm, uhm e mmm dos ditados em italiano e corrige erros como perchè e pò, sem um modelo de IA"),
     ("Clean up with Apple Intelligence", "Limpar com o Apple Intelligence"),
     ("Neutral voice", "Voz neutra"),
     ("Rewrites on this Mac instead of any other rewrite.", "Reescreve neste Mac em vez de qualquer outra reescrita."),

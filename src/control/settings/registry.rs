@@ -502,6 +502,12 @@ pub(super) const KEYS: &[Key] = &[
         "Labs: remove filler words such as um and uh from dictations, without an AI model",
     ),
     key(
+        "labs.italian_cleanup",
+        Kind::Bool,
+        "Labs: remove hesitations such as ehm and mmm from Italian dictations and respell accent and \
+         apostrophe slips such as perchè and pò, without an AI model",
+    ),
+    key(
         "labs.clean_up_with_apple_intelligence",
         Kind::Bool,
         "Labs: fix clearly misheard words and spoken self-corrections in each dictation, on this Mac with Apple Intelligence",

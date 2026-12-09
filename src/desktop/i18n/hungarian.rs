@@ -188,6 +188,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Say \"comma\", \"colon\", \"hashtag\", \"underscore\", or \"slash\" to insert the symbol joined to its words", "Mondja azt, hogy \"comma\", \"colon\", \"hashtag\", \"underscore\" vagy \"slash\" a szimbólum szavaihoz kapcsolva történő beszúrásához"),
     ("Remove filler words", "Töltelékszavak eltávolítása"),
     ("Remove filler words such as um and uh from dictations, without an AI model", "Eltávolítja a töltelékszavakat, például az „um”-ot és az „uh”-t a diktálásokból, AI-modell nélkül"),
+    ("Clean up Italian", "Olasz szöveg tisztítása"),
+    ("Remove ehm, uhm, and mmm from Italian dictations and fix slips like perchè and pò, without an AI model", "Eltávolítja az ehm, uhm és mmm hangokat az olasz diktálásokból, és javítja az olyan hibákat, mint a perchè és a pò, AI-modell nélkül"),
     ("Clean up with Apple Intelligence", "Tisztítás Apple Intelligence-szel"),
     ("Neutral voice", "Semleges hangvétel"),
     ("Rewrites on this Mac instead of any other rewrite.", "Ezen a Macen fogalmaz át minden más átfogalmazás helyett."),

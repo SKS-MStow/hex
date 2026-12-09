@@ -46,6 +46,9 @@ impl Feature {
             Self::FillerWords => {
                 "Remove filler words such as um and uh from dictations, without an AI model"
             }
+            Self::ItalianCleanup => {
+                "Remove hesitations such as ehm and mmm from Italian dictations and fix accent and apostrophe slips such as perchè, pò, and qual'è, without an AI model"
+            }
             Self::CleanUpWithAppleIntelligence => {
                 "Fix clearly misheard words and things you correct out loud in each dictation, using Apple Intelligence on this Mac"
             }

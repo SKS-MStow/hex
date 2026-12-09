@@ -193,6 +193,8 @@ const TRANSLATIONS: &[(&str, &str)] = &[
     ("Say \"comma\", \"colon\", \"hashtag\", \"underscore\", or \"slash\" to insert the symbol joined to its words", "Скажите «comma», «colon», «hashtag», «underscore» или «slash», чтобы вставить символ, присоединённый к соседним словам"),
     ("Remove filler words", "Убирать слова-паразиты"),
     ("Remove filler words such as um and uh from dictations, without an AI model", "Убирает из диктовок слова-паразиты вроде «um» и «uh» без модели ИИ"),
+    ("Clean up Italian", "Приводить в порядок итальянский"),
+    ("Remove ehm, uhm, and mmm from Italian dictations and fix slips like perchè and pò, without an AI model", "Убирает ehm, uhm и mmm из итальянских диктовок и исправляет ошибки вроде perchè и pò без модели ИИ"),
     ("Clean up with Apple Intelligence", "Очищать с помощью Apple Intelligence"),
     ("Neutral voice", "Нейтральный голос"),
     ("Rewrites on this Mac instead of any other rewrite.", "Переписывает на этом Mac вместо любого другого переписывания."),

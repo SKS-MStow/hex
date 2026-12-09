@@ -25,6 +25,7 @@ impl Feature {
             Self::ReturnToApp => "Return to app",
             Self::SpokenFormatting => "Spoken formatting",
             Self::FillerWords => "Remove filler words",
+            Self::ItalianCleanup => "Clean up Italian",
             Self::CleanUpWithAppleIntelligence => "Clean up with Apple Intelligence",
             Self::NeutralVoice => "Neutral voice",
             Self::PromptRewrite => "Rewrite as a prompt",
@@ -164,6 +165,9 @@ impl Feature {
             }
             Self::FillerWords => {
                 "Remove filler words such as um and uh from dictations, without an AI model"
+            }
+            Self::ItalianCleanup => {
+                "Remove ehm, uhm, and mmm from Italian dictations and fix slips like perchè and pò, without an AI model"
             }
             Self::CleanUpWithAppleIntelligence => {
                 "Fix clearly misheard words and things you correct out loud in each dictation, using Apple Intelligence on this Mac"

@@ -156,6 +156,9 @@ pub struct LabsSettings {
     pub spoken_formatting: bool,
     /// Filler words such as "um" and "uh" are removed from dictations (issue 631).
     pub filler_words: bool,
+    /// Italian dictations lose hesitations such as "ehm" and get accent and
+    /// apostrophe slips such as "perchè" respelled (Labs › Clean up Italian).
+    pub italian_cleanup: bool,
     pub clean_up_with_apple_intelligence: bool,
     /// A dictation in a mode that opts in is rewritten into plain, neutral
     /// wording on this Mac instead of the OpenCode rewrite and the cleanup
@@ -604,6 +607,7 @@ impl Default for LabsSettings {
             horizon_typing: false,
             spoken_formatting: false,
             filler_words: false,
+            italian_cleanup: false,
             clean_up_with_apple_intelligence: false,
             neutral_voice: false,
             prompt_rewrite: false,

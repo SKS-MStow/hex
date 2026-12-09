@@ -231,6 +231,13 @@ pub fn filler_words() -> bool {
     feature_on(Feature::FillerWords)
 }
 
+/// Labs › Clean up Italian: Italian dictations lose hesitations and get
+/// accent and apostrophe slips respelled (read as each dictation's
+/// processing starts).
+pub fn italian_cleanup() -> bool {
+    feature_on(Feature::ItalianCleanup)
+}
+
 /// Labs › Clean up with Apple Intelligence: one on-device pass over each
 /// macOS dictation (read as each dictation's processing starts, and for the
 /// HUD's processing stage).
