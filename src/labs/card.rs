@@ -116,6 +116,7 @@ impl Feature {
             Self::MeetingLifecycleEvents => "Meeting events for other apps",
             Self::HorizonTyping => "Type into Omnissa Horizon",
             Self::CohereSpellings => "Vocabulary for Cohere 2",
+            Self::SoundAlikeVocabulary => "Sound-alike vocabulary",
         }
     }
 
@@ -438,6 +439,9 @@ impl Feature {
             }
             Self::CohereSpellings => {
                 "Cohere Transcribe 2 and 2 Nano write your vocabulary terms in place of their Misheard as spellings"
+            }
+            Self::SoundAlikeVocabulary => {
+                "Spell names and split words from your Vocabulary your way when a transcript writes them another way that sounds the same"
             }
         }
     }
