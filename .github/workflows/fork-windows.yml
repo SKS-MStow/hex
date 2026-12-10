@@ -1,0 +1,118 @@
+name: Fork build (Windows x64)
+
+# This fork's own build: checks the fork's changes, then builds an unsigned
+# Windows x64 Hex and its installer as a test build (HEX_TEST_BUILD=1), which
+# never self-updates, so the signed release cannot replace it. Nothing is
+# published; the installer is this run's artifact.
+on:
+  push:
+    branches: [mine]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Portable CPU kernels: without this, ggml tunes to the runner's CPU.
+  TRANSCRIBE_CMAKE_ARGS: -DGGML_NATIVE=OFF
+
+jobs:
+  check:
+    name: Check
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: fork-check
+          cache-on-failure: true
+      - uses: taiki-e/install-action@86f7a0ffb25f40114606501a311ebcfaf882ea32 # v2
+        with:
+          tool: cargo-nextest
+      - name: Install the Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@30ba978f977e81b72d091fc8888feb1fb26f9aff # v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+      - name: Install SPIRV-Headers for the Vulkan backend
+        shell: pwsh
+        run: |
+          vcpkg install spirv-headers:x64-windows
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install spirv-headers failed" }
+          $prefix = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows" -replace '\','/'
+          $combined = if ($env:CMAKE_PREFIX_PATH) { "$prefix;$env:CMAKE_PREFIX_PATH" } else { $prefix }
+          Add-Content $env:GITHUB_ENV "CMAKE_PREFIX_PATH=$combined"
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo clippy --locked -p scrawl-capture --all-targets -- -D warnings
+      - run: cargo nextest run --locked --profile ci -p scrawl-capture copy_files slim_zip
+      - run: cargo nextest run --locked --profile ci -p hex labs control::settings policy i18n accessibility parity code_shape app_settings
+
+  build:
+    name: Build
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      HEX_WINDOWS_ARCH: x86_64
+      HEX_TEST_BUILD: "1"
+    steps:
+      # In a subdirectory: the Vulkan SDK installs into the workspace, and a
+      # release build needs a clean tree.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          path: source
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: source -> target
+          key: fork-build
+          cache-on-failure: true
+      - name: Install the Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@30ba978f977e81b72d091fc8888feb1fb26f9aff # v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+      - name: Install SPIRV-Headers for the Vulkan backend
+        shell: pwsh
+        run: |
+          vcpkg install spirv-headers:x64-windows
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install spirv-headers failed" }
+          $prefix = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows" -replace '\','/'
+          $combined = if ($env:CMAKE_PREFIX_PATH) { "$prefix;$env:CMAKE_PREFIX_PATH" } else { $prefix }
+          Add-Content $env:GITHUB_ENV "CMAKE_PREFIX_PATH=$combined"
+      - name: Build
+        shell: bash
+        run: |
+          export HEX_RELEASE_DIST="$(cygpath -u "$RUNNER_TEMP")/dist"
+          source/scripts/build-windows.sh
+      - name: Build the installer
+        shell: pwsh
+        working-directory: source
+        run: |
+          $exe = @(Get-ChildItem "$env:RUNNER_TEMP/dist" -Filter 'hex-*-windows-x64.exe')[0]
+          $console = @(Get-ChildItem "$env:RUNNER_TEMP/dist" -Filter 'hex-*-windows-x64.com')[0]
+          $version = $exe.Name -replace '^hex-(.+)-windows-x64\.exe$', '$1'
+          scripts/build-windows-installer.ps1 -Executable $exe.FullName -Console $console.FullName -Version $version -Arch x86_64 -OutDir "$env:RUNNER_TEMP/installer"
+          Get-ChildItem "$env:RUNNER_TEMP/installer" | Where-Object { $_.Name -notlike 'hex-setup-*.exe' } | Remove-Item -Recurse -Force
+          Copy-Item $exe.FullName, $console.FullName "$env:RUNNER_TEMP/installer"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: hex-fork-windows-x64
+          path: ${{ runner.temp }}/installer
+          retention-days: 30
+          if-no-files-found: error
