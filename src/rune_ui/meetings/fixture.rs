@@ -74,6 +74,8 @@ impl MeetingsPane {
                 app: None,
                 summary: None,
                 notes_running: false,
+                again: None,
+                has_previous: false,
                 reveal: crate::meeting::RevealTarget::Folder(preview_folder(id)),
                 folder: preview_folder(id),
                 error: None,

@@ -680,6 +680,8 @@ pub(super) enum MeetingRequest {
     },
     Trash(String),
     Summarize(String),
+    /// Labs › Transcribe meetings again: start, cancel, restore, or dismiss.
+    Retranscribe(crate::meeting::retranscribe::Request),
     Reveal(crate::meeting::RevealTarget),
     RevealFolder,
     ChooseFolder,

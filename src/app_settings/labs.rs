@@ -312,6 +312,10 @@ pub struct LabsSettings {
     /// `GET /meetings/events?events=lifecycle` (every OS; Labs › Meeting
     /// events for other apps).
     pub meeting_lifecycle_events: bool,
+    /// A finished meeting's saved audio can be transcribed again in another
+    /// language, keeping the old transcript (every OS; Labs › Transcribe
+    /// meetings again).
+    pub meeting_retranscribe: bool,
     /// A meeting's computer audio records one app or one output device
     /// instead of every output (every OS; Labs › Choose meeting audio).
     pub meeting_audio_source: bool,
@@ -698,6 +702,7 @@ impl Default for LabsSettings {
             hide_meeting_menu_bar_timer: false,
             meet_app_speaker_names: false,
             meeting_lifecycle_events: false,
+            meeting_retranscribe: false,
             meeting_audio_source: false,
             meeting_audio_source_choice: crate::meeting::audio_source::SourceChoice::All,
             meeting_radar: false,

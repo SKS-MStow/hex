@@ -114,6 +114,7 @@ impl Feature {
             Self::AirPodsDirectCapture => "AirPods direct microphone",
             Self::AirpodsStereo => "Keep AirPods in stereo",
             Self::MeetingLifecycleEvents => "Meeting events for other apps",
+            Self::MeetingRetranscribe => "Transcribe meetings again",
             Self::HorizonTyping => "Type into Omnissa Horizon",
             Self::CohereSpellings => "Vocabulary for Cohere 2",
         }
@@ -432,6 +433,9 @@ impl Feature {
             }
             Self::MeetingLifecycleEvents => {
                 "Let apps on this computer see which meeting Hex is recording and when it starts, stops, or fails"
+            }
+            Self::MeetingRetranscribe => {
+                "Run a finished meeting's saved audio again in another language, keeping the old transcript to restore"
             }
             Self::HorizonTyping => {
                 "Type dictations into Omnissa Horizon one key at a time instead of pasting, for sessions that block the clipboard"

@@ -39,6 +39,7 @@ mod meeting_events;
 mod meeting_menu_bar_timer;
 mod meeting_mute;
 mod meeting_radar;
+mod meeting_retranscribe;
 mod meeting_shortcut;
 mod meetings;
 mod menu;
@@ -464,6 +465,7 @@ pub(super) fn all_translations() -> impl Iterator<Item = &'static (&'static str,
         .chain(airpods_direct::TRANSLATIONS)
         .chain(airpods_stereo::TRANSLATIONS)
         .chain(meeting_events::TRANSLATIONS)
+        .chain(meeting_retranscribe::TRANSLATIONS)
         .chain(rise_and_fall::TRANSLATIONS)
         .chain(voice_remote::TRANSLATIONS)
         .chain(window_refresh::TRANSLATIONS)
@@ -762,6 +764,7 @@ mod tests {
         include_str!("../rune_ui.rs"),
         include_str!("../rune_ui/activity.rs"),
         include_str!("../rune_ui/drop_transcribe.rs"),
+        include_str!("../rune_ui/meetings/again.rs"),
         include_str!("../rune_ui/explainer.rs"),
         include_str!("../rune_ui/fun.rs"),
         include_str!("../rune_ui/general.rs"),

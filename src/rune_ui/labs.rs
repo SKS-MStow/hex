@@ -725,6 +725,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
         }
         // Every OS's recorder reports through the same local API.
         rows.push(row(Feature::MeetingLifecycleEvents, None));
+        rows.push(row(Feature::MeetingRetranscribe, None));
     }
     rows.push(row(Feature::VocabularyFiles, Some(&BOOK)));
     rows.push(row(Feature::CohereSpellings, None));
@@ -1201,6 +1202,7 @@ fn row_key(lab: Lab) -> &'static str {
         Feature::AirPodsDirectCapture => "lab-airpods-direct-capture",
         Feature::AirpodsStereo => "lab-airpods-stereo",
         Feature::MeetingLifecycleEvents => "lab-meeting-lifecycle-events",
+        Feature::MeetingRetranscribe => "lab-meeting-retranscribe",
         Feature::HorizonTyping => "lab-horizon-typing",
         Feature::CohereSpellings => "lab-cohere-spellings",
     }

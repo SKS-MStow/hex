@@ -158,8 +158,10 @@ it (0.3) unless they are common. Neither ever counts as an exact match.
 Debug builds retain `meeting record`, `watch`, `probe`, `transcribe`, and other
 developer commands. Their `meeting list/show` commands use the read-only query
 path too. The plural `meetings` commands are available in release builds.
-Everything above only reads; `meetings delete <id>` goes through the running
-Hex over `/control` ([`cli.md`](cli.md#commands)).
+Everything above only reads; `meetings delete <id>`, `meetings retranscribe
+<id>`, and `meetings restore-transcript <id>` go through the running Hex over
+`/control` ([`cli.md`](cli.md#commands)). A meeting transcribed again in
+another language carries `transcript_language` in its manifest.
 
 ## JSON version 1
 

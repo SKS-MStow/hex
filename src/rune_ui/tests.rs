@@ -4579,6 +4579,7 @@ fn goldens() {
 
 mod application_picker;
 mod drop_transcribe;
+mod meeting_again;
 mod onboarding_check;
 mod panes;
 

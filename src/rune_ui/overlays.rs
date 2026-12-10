@@ -29,6 +29,8 @@ pub(crate) enum Menu {
     Variant,
     /// The selected meeting's overflow menu.
     MeetingActions,
+    /// The language a meeting is transcribed again in.
+    MeetingAgainLanguage,
     /// The calendars meeting reminders read.
     Calendars,
     /// The transformations a mode can add (the Modes pane).
