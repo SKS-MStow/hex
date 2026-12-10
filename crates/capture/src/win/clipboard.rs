@@ -85,6 +85,31 @@ pub fn set_text(text: &str) -> Result<()> {
 /// `path` alone on the clipboard as `CF_HDROP`, so Explorer, a chat, or an
 /// agent that takes files gets one file to paste.
 pub fn set_file(path: &Path) -> Result<()> {
+    let bytes = drop_files(&[path]);
+    let _open = Open::new()?;
+    unsafe { EmptyClipboard() }.context("Could not clear the clipboard")?;
+    put(u32::from(CF_HDROP.0), &bytes)
+}
+
+/// `paths` on the clipboard as one `CF_HDROP` list, with `text` beside it as
+/// `CF_UNICODETEXT`: an app that takes files attaches them all in one paste,
+/// and one that takes only text gets the words.
+pub fn set_files_and_text(paths: &[impl AsRef<Path>], text: Option<&str>) -> Result<()> {
+    if paths.is_empty() {
+        bail!("No files to put on the clipboard");
+    }
+    let bytes = drop_files(paths);
+    let _open = Open::new()?;
+    unsafe { EmptyClipboard() }.context("Could not clear the clipboard")?;
+    put(u32::from(CF_HDROP.0), &bytes)?;
+    if let Some(text) = text {
+        put(u32::from(CF_UNICODETEXT.0), &unicode_text(text))?;
+    }
+    Ok(())
+}
+
+/// A `CF_HDROP` payload naming `paths`.
+fn drop_files(paths: &[impl AsRef<Path>]) -> Vec<u8> {
     // `DROPFILES` is four 4-byte fields, and its `pFiles` names the list's
     // offset; `fWide` makes the list UTF-16.
     const _: () = assert!(std::mem::size_of::<DROPFILES>() == 20);
@@ -102,18 +127,20 @@ pub fn set_file(path: &Path) -> Result<()> {
     };
     use std::os::windows::ffi::OsStrExt as _;
     // A file name Windows can't read as text still reaches the clipboard.
-    let mut list: Vec<u16> = path.as_os_str().encode_wide().collect();
-    // Two NULs end the list (one terminates the path, one terminates the list).
-    list.push(0);
+    let mut list: Vec<u16> = Vec::new();
+    for path in paths {
+        list.extend(path.as_ref().as_os_str().encode_wide());
+        // One NUL ends each path.
+        list.push(0);
+    }
+    // Another NUL ends the list.
     list.push(0);
     let mut bytes = Vec::with_capacity(header_bytes.len() + list.len() * 2);
     bytes.extend_from_slice(header_bytes);
     for unit in list {
         bytes.extend_from_slice(&unit.to_le_bytes());
     }
-    let _open = Open::new()?;
-    unsafe { EmptyClipboard() }.context("Could not clear the clipboard")?;
-    put(u32::from(CF_HDROP.0), &bytes)
+    bytes
 }
 
 /// A top-down 32-bit BGRA `BITMAPV5HEADER` DIB of an RGBA image.

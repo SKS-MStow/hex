@@ -65,9 +65,14 @@ pub(super) fn spawn_hand_off(
     Ok(true)
 }
 
-/// Copies a written capture to the clipboard as the writer does (ZIP when
-/// Labs › Copy a capture as one file is on, else the summary).
+/// Copies a written capture to the clipboard as the writer does (its files
+/// when Labs › Copy a capture as its files is on, a ZIP when Labs › Copy a
+/// capture as one file is on, else the summary).
 pub(super) fn copy_bundle(bundle: &Path) -> anyhow::Result<()> {
+    #[cfg(target_os = "windows")]
+    if crate::capture_files::copy_as_files(bundle) {
+        return Ok(());
+    }
     if crate::capture_zip::copy_as_zip(bundle) {
         return Ok(());
     }

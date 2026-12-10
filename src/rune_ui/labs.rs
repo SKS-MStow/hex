@@ -1008,6 +1008,10 @@ fn rows(ui: &Ui) -> Vec<Row> {
         // Every Annotate-group feature carries Lock::Annotate in its managed()
         // check, so `row` locks them under DisableAnnotate automatically.
         rows.push(row(Feature::CopyCaptureZip, Some(&FOLDER)));
+        // Only the Windows clipboard carries a file list beside the words.
+        if caps.os == super::platform::Os::Windows {
+            rows.push(row(Feature::CopyCaptureFiles, Some(&FOLDER)));
+        }
         rows.push(row(Feature::AnnotateAgentTools, Some(&TERMINAL)));
         rows.push(row(Feature::AnnotateAgentInstall, Some(&TERMINAL)));
         rows.push(row(
@@ -1151,6 +1155,7 @@ fn row_key(lab: Lab) -> &'static str {
         Feature::Screenshots => "lab-screenshots",
         Feature::AnnotateReplay => "lab-annotate-replay",
         Feature::CopyCaptureZip => "lab-copy-capture-zip",
+        Feature::CopyCaptureFiles => "lab-copy-capture-files",
         Feature::AnnotateAgentTools => "lab-annotate-agent-tools",
         Feature::AnnotateAgentInstall => "lab-annotate-agent-install",
         Feature::AnnotateShortcutPastes => "lab-annotate-shortcut-pastes",

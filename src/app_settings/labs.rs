@@ -287,6 +287,10 @@ pub struct LabsSettings {
     /// A written Annotate capture copies as one light zip file (macOS,
     /// Linux, and Windows).
     pub copy_capture_zip: bool,
+    /// A written Annotate capture copies as its summary, contact sheet,
+    /// keyframes, and manifest, with a summary that names no folder
+    /// (Windows; Labs › Copy a capture as its files).
+    pub copy_capture_files: bool,
     /// Meetings stops an offered or by-hand call recording (and a calendar
     /// reminder's on macOS) 30 s after its call app leaves the microphone, as
     /// Always record's Stop when the call ends does.
@@ -688,6 +692,7 @@ impl Default for LabsSettings {
             annotate_pointer_screen: false,
             screenshots: false,
             copy_capture_zip: false,
+            copy_capture_files: false,
             stop_any_call_recording: false,
             meeting_api_status: false,
             meeting_microphone_mute: false,

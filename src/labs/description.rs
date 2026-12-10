@@ -156,6 +156,9 @@ impl Feature {
             Self::CopyCaptureZip => {
                 "A finished Annotate capture copies as one zip file, without the video or audio."
             }
+            Self::CopyCaptureFiles => {
+                "A finished Annotate capture copies as its summary, contact sheet, frames, and annotation.json, so one paste attaches them all and names no folder."
+            }
             Self::AnnotateReplay => {
                 "Save the last 15 seconds of your screen with hex capture replay or capture.replay_hotkey; macOS shows the screen-recording dot the whole time it's on (macOS 27+)"
             }

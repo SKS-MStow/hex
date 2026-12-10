@@ -11,6 +11,7 @@ pub mod autocrop;
 pub mod ax;
 pub mod capture;
 pub mod contact_sheet;
+pub mod copy_files;
 pub mod handoff;
 #[cfg_attr(target_os = "windows", path = "win/helper.rs")]
 #[cfg_attr(target_os = "linux", path = "linux/helper.rs")]

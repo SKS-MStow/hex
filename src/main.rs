@@ -40,6 +40,8 @@ mod calendar_menu;
 mod caps_lock_dictation;
 #[cfg(hex_capture)]
 mod capture_host;
+#[cfg(all(hex_capture, target_os = "windows"))]
+mod capture_files;
 #[cfg(hex_capture)]
 mod capture_zip;
 #[cfg(target_os = "macos")]
