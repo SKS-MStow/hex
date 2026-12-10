@@ -76,6 +76,7 @@ impl Feature {
             Self::VoicePrompt => "Rewrite by voice",
             Self::CursorContext => "Rewrite reads nearby text",
             Self::CopyCaptureZip => "Copy a capture as one file",
+            Self::CopyCaptureFiles => "Copy a capture as its files",
             Self::YoloMode => "YOLO mode",
             Self::CopyDictationAudio => "Copy dictation audio",
             Self::StopPhrase => "Stop phrase",
@@ -328,6 +329,9 @@ impl Feature {
             }
             Self::CopyCaptureZip => {
                 "A finished Annotate capture copies as one zip file, without the video or audio"
+            }
+            Self::CopyCaptureFiles => {
+                "A finished Annotate capture copies as its summary, contact sheet, frames, and annotation.json, so one paste attaches them all and names no folder"
             }
             Self::YoloMode => {
                 "Press Return after a dictation is pasted, so the message sends itself"

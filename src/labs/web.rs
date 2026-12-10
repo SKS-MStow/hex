@@ -17,6 +17,7 @@ impl Feature {
                     | Self::AnnotateReplay
                     | Self::AnnotatePointerScreen
                     | Self::CopyCaptureZip
+                    | Self::CopyCaptureFiles
                     | Self::AnnotateAgentTools
                     | Self::AnnotateAgentInstall
                     | Self::AnnotateShortcutPastes
@@ -134,6 +135,7 @@ mod tests {
             Feature::AnnotateReplay,
             Feature::AnnotatePointerScreen,
             Feature::CopyCaptureZip,
+            Feature::CopyCaptureFiles,
             Feature::AnnotateAgentTools,
             Feature::AnnotateAgentInstall,
             Feature::AnnotateShortcutPastes,

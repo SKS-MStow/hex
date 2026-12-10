@@ -223,6 +223,7 @@ define_features! {
     PauseMenu => labs(pause_menu), "pause-menu", Shortcuts, Everyone, MACOS, 20261110;
     VoicePrompt => labs(voice_prompt), "voice-prompt", Output, Everyone, EVERY, 20261112, extra: ["labs.voice_prompt_phrase"];
     CopyCaptureZip => labs(copy_capture_zip), "copy-capture-zip", Annotate, Everyone, EVERY, 20261112;
+    CopyCaptureFiles => labs(copy_capture_files), "copy-capture-files", Annotate, Everyone, WINDOWS, 20261210;
     YoloMode => labs(yolo_mode), "yolo-mode", Output, Everyone, EVERY, 20261113, extra: ["labs.yolo_mode_apps"];
     CursorContext => labs(cursor_context), "cursor-context", Output, Everyone, MACOS, 20261113;
     CopyDictationAudio => labs(copy_dictation_audio), "copy-dictation-audio", History, Everyone, EVERY, 20261115;

@@ -151,6 +151,14 @@ pub fn copy_capture_zip() -> bool {
     feature_on(Feature::CopyCaptureZip)
 }
 
+/// A finished Annotate capture copies to the clipboard as its summary,
+/// contact sheet, keyframes, and manifest, and the summary names no folder
+/// (read where a written capture is copied; Windows).
+#[cfg_attr(not(all(hex_capture, target_os = "windows")), allow(dead_code))]
+pub fn copy_capture_files() -> bool {
+    feature_on(Feature::CopyCaptureFiles)
+}
+
 /// Labs › Shortcut pastes a capture: pressing the Annotate shortcut while a
 /// finished capsule shows Paste (and no list is open) pastes, as clicking
 /// Paste does (macOS; read on every poll of the capsule).

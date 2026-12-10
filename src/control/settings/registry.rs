@@ -807,6 +807,11 @@ pub(super) const KEYS: &[Key] = &[
         "Labs: a finished Annotate capture copies to the clipboard as one light zip file you can attach anywhere, without its video and audio (macOS, Linux, Windows)",
     ),
     key(
+        "labs.copy_capture_files",
+        Kind::Bool,
+        "Labs: a finished Annotate capture copies to the clipboard as its summary, contact sheet, frames, and annotation.json, so one paste attaches them all and the summary names no folder (Windows)",
+    ),
+    key(
         "labs.annotate_agent_tools",
         Kind::Bool,
         "Labs: hex annotate inspect, zoom, frames, and skill read a capture bundle in the CLI process, for a coding agent (macOS, Linux, Windows)",
