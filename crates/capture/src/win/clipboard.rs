@@ -91,6 +91,12 @@ pub fn set_file(path: &Path) -> Result<()> {
     put(u32::from(CF_HDROP.0), &bytes)
 }
 
+/// `paths` alone on the clipboard as one `CF_HDROP` list, so a composer
+/// attaches every file without text competing for the paste event.
+pub fn set_files(paths: &[impl AsRef<Path>]) -> Result<()> {
+    set_files_and_text(paths, None)
+}
+
 /// `paths` on the clipboard as one `CF_HDROP` list, with `text` beside it as
 /// `CF_UNICODETEXT`: an app that takes files attaches them all in one paste,
 /// and one that takes only text gets the words.

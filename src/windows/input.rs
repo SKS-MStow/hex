@@ -221,6 +221,9 @@ pub enum HotkeyAction {
     /// The Annotate key went down, and came up (`CaptureUp`).
     Capture,
     CaptureUp,
+    /// Paste the newest Annotate capture (F10 on Windows with Labs › Copy a
+    /// capture as its files).
+    PasteCapture,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -289,6 +292,9 @@ struct CallbackState {
     annotate: Option<WindowsHotkey>,
     annotate_trigger_vk: Option<u32>,
     annotate_trigger_down: bool,
+    annotate_paste: Option<WindowsHotkey>,
+    annotate_paste_vk: Option<u32>,
+    annotate_paste_down: bool,
     /// Escape went down to stop Annotate's drawing; its release is ours too.
     drawing_escape_down: bool,
     /// Toggle mode's cancel shortcut, Hex's only while a recording runs.
@@ -452,6 +458,7 @@ pub(crate) fn set_capture_inhibited(inhibited: bool) {
         // read as that release and be swallowed (#3253).
         state.model_switch_down = false;
         state.meeting_down = false;
+        state.annotate_paste_down = false;
         state.cancel_down = false;
         state.drawing_escape_down = false;
         state.mask_release = false;
@@ -515,6 +522,7 @@ impl WindowsHotkeyMonitor {
         model_switch: Option<WindowsHotkey>,
         meeting: Option<WindowsHotkey>,
         annotate: Option<WindowsHotkey>,
+        annotate_paste: Option<WindowsHotkey>,
         cancel: Option<WindowsHotkey>,
         cancel_any_mode: bool,
         double_tap_enabled: bool,
@@ -537,6 +545,7 @@ impl WindowsHotkeyMonitor {
         let model_switch_vk = chord_virtual_key(model_switch.as_ref(), "Model switch shortcut")?;
         let meeting_vk = chord_virtual_key(meeting.as_ref(), "Meeting shortcut")?;
         let annotate_trigger_vk = chord_virtual_key(annotate.as_ref(), "Annotate")?;
+        let annotate_paste_vk = chord_virtual_key(annotate_paste.as_ref(), "Paste last capture")?;
         let label = binding.label();
         let (event_sender, events) = mpsc::sync_channel(EVENT_CAPACITY);
         let (error_sender, errors) = mpsc::channel();
@@ -567,6 +576,9 @@ impl WindowsHotkeyMonitor {
             annotate,
             annotate_trigger_vk,
             annotate_trigger_down: false,
+            annotate_paste,
+            annotate_paste_vk,
+            annotate_paste_down: false,
             drawing_escape_down: false,
             cancel,
             cancel_vk,
@@ -1022,6 +1034,25 @@ fn process_button(
                 }
                 return Handled::own(Disposition::Suppress);
             }
+            let annotate_paste_event = state.annotate_paste_vk == Some(vk)
+                && (state.annotate_paste_down
+                    || (is_down
+                        && state.capture.is_idle()
+                        && !state.dirty
+                        && state
+                            .annotate_paste
+                            .as_ref()
+                            .is_some_and(|binding| state.holds(binding))));
+            if annotate_paste_event {
+                state.mask_release |= is_down && holds_menu(state.annotate_paste.as_ref());
+                if is_down && !state.annotate_paste_down {
+                    state.annotate_paste_down = true;
+                    send_event(state, HotkeyAction::PasteCapture, time);
+                } else if is_up {
+                    state.annotate_paste_down = false;
+                }
+                return Handled::own(Disposition::Suppress);
+            }
             // Toggle's cancel key discards the recording, and Labs › Cancel
             // in any mode takes it in every trigger mode. Hex takes it only
             // while a capture records, and keeps its repeats and release, so
@@ -1242,7 +1273,8 @@ fn send_event(state: &mut CallbackState, action: HotkeyAction, timestamp_ms: u32
         | HotkeyAction::ModelSwitch
         | HotkeyAction::Meeting
         | HotkeyAction::Capture
-        | HotkeyAction::CaptureUp => {}
+        | HotkeyAction::CaptureUp
+        | HotkeyAction::PasteCapture => {}
     }
     match state.events.try_send(HotkeyEvent {
         action,
@@ -1573,6 +1605,9 @@ mod tests {
             annotate: None,
             annotate_trigger_vk: None,
             annotate_trigger_down: false,
+            annotate_paste: None,
+            annotate_paste_vk: None,
+            annotate_paste_down: false,
             drawing_escape_down: false,
             cancel: None,
             cancel_vk: None,
@@ -2568,6 +2603,46 @@ mod tests {
             events.try_recv().map(|event| event.action),
             Ok(HotkeyAction::Finish)
         );
+
+        CALLBACK_STATE
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .take();
+    }
+
+    #[test]
+    fn f10_pastes_last_capture_and_suppresses_key() {
+        let _state = state_lock();
+        let f10 = virtual_key("F10").unwrap();
+        let (mut state, events) = callback_state_value(WindowsHotkey::default(), false);
+        state.annotate_paste = Some(WindowsHotkey {
+            control: None,
+            windows: None,
+            alt: None,
+            shift: None,
+            key: Some("F10".into()),
+        });
+        state.annotate_paste_vk = Some(f10);
+        *CALLBACK_STATE
+            .lock()
+            .unwrap_or_else(|error| error.into_inner()) = Some(state);
+
+        let down = process_button(f10, LeftControl::Other, true, 1_000, |_| false);
+        assert_eq!(down.disposition, Disposition::Suppress);
+        assert_eq!(
+            events.try_recv().map(|event| event.action),
+            Ok(HotkeyAction::PasteCapture)
+        );
+
+        // Key repeat while held is suppressed and fires nothing extra.
+        let repeat = process_button(f10, LeftControl::Other, true, 1_050, |_| false);
+        assert_eq!(repeat.disposition, Disposition::Suppress);
+        assert!(events.try_recv().is_err());
+
+        // Key up is suppressed so Windows does not activate the menu bar.
+        let up = process_button(f10, LeftControl::Other, false, 1_100, |_| false);
+        assert_eq!(up.disposition, Disposition::Suppress);
+        assert!(events.try_recv().is_err());
 
         CALLBACK_STATE
             .lock()

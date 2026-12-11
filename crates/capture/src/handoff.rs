@@ -243,6 +243,33 @@ pub fn paste_bundle_image_and_text(bundle_dir: &Path) -> Result<()> {
     SystemClipboard.paste_bundle(&directory, &bundle, crate::capture::is_frontmost_terminal())
 }
 
+/// Two-step paste on Windows: inserts the folderless summary text first, then
+/// attaches the contact sheet and every keyframe as `CF_HDROP` image files (no
+/// `transcript.md` or manifest). Terminals fall back to the path-based paste.
+#[cfg(target_os = "windows")]
+pub fn paste_bundle_images_and_text(bundle_dir: &Path) -> Result<()> {
+    crate::capture::ensure_external_app_active();
+    if crate::capture::is_frontmost_terminal() {
+        let (directory, bundle) = load_bundle(bundle_dir)?;
+        return SystemClipboard.paste_bundle(&directory, &bundle, true);
+    }
+    let handoff = crate::copy_files::prepare_images(bundle_dir)?;
+    crate::capture::wait_for_modifiers_released(350);
+
+    copy_string_to_clipboard(&handoff.text)?;
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    post_paste()?;
+
+    if handoff.files.is_empty() {
+        return Ok(());
+    }
+
+    std::thread::sleep(std::time::Duration::from_millis(200));
+    crate::win::clipboard::set_files(&handoff.files)?;
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    post_paste()
+}
+
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 pub fn paste_bundle_with(bundle_dir: &Path, paste: &dyn Fn() -> Result<()>) -> Result<()> {
     crate::capture::ensure_external_app_active();

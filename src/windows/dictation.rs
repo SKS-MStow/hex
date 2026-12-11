@@ -128,6 +128,9 @@ pub struct WindowsDictationConfig {
     pub meeting_hotkey: Option<WindowsHotkey>,
     /// The Annotate key, while Annotate is on.
     pub annotate_hotkey: Option<WindowsHotkey>,
+    /// F10 pastes the last completed Annotate capture while Labs › Copy a
+    /// capture as its files is on.
+    pub annotate_paste_hotkey: Option<WindowsHotkey>,
     /// The cancel shortcut; none in Hold mode without Labs › Cancel in any
     /// mode.
     pub cancel_hotkey: Option<WindowsHotkey>,
@@ -198,6 +201,18 @@ impl WindowsDictationConfig {
             annotate_hotkey: settings
                 .capture_on()
                 .then(|| WindowsHotkey::from(&settings.capture.hotkey)),
+            annotate_paste_hotkey: (settings.capture_on() && settings.labs.copy_capture_files)
+                .then(|| WindowsHotkey {
+                    control: None,
+                    windows: None,
+                    alt: None,
+                    shift: None,
+                    key: Some("F10".into()),
+                })
+                .filter(|paste| {
+                    let annotate = WindowsHotkey::from(&settings.capture.hotkey);
+                    paste != &annotate
+                }),
             cancel_hotkey: settings.active_cancel_hotkey().map(WindowsHotkey::from),
             cancel_any_mode: settings.cancel_in_any_mode(),
             double_tap_lock: settings.double_tap_lock,
@@ -701,6 +716,11 @@ pub fn run(
                 HotkeyAction::CaptureUp => {
                     if let Some(host) = &mut capture_host {
                         host.annotate_up(&timeline);
+                    }
+                }
+                HotkeyAction::PasteCapture => {
+                    if let Some(host) = &mut capture_host {
+                        host.paste_last(&timeline);
                     }
                 }
                 // A press while the microphone cannot capture yet (a stream

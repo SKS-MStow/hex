@@ -1227,6 +1227,36 @@ impl CaptureHost {
         }
     }
 
+    /// Pastes the newest completed Annotate capture into the app in front,
+    /// even after the capsule has folded or across a Hex restart.
+    #[cfg(target_os = "windows")]
+    pub fn paste_last(&mut self, audio: &impl AudioTimeline) {
+        self.reap(CaptureInstant::now(), audio);
+        if self.active.is_some() {
+            return;
+        }
+        let bundle = lock(&self.outcomes)
+            .last
+            .as_ref()
+            .filter(|last| last.stage == Stage::Done)
+            .map(|last| last.bundle.clone())
+            .or_else(|| {
+                let dir = self
+                    .captures_dir
+                    .clone()
+                    .unwrap_or_else(|| crate::app_settings::capture_settings().captures_dir());
+                scrawl_capture::handoff::newest_bundle(&dir).ok()
+            });
+        let Some(bundle) = bundle else {
+            crate::feedback::play(crate::feedback::Tone::Error);
+            return;
+        };
+        if let Err(error) = self.hand_off(HandOff::Paste, Some(bundle)) {
+            tracing::warn!(%error, "could not paste the last capture");
+            crate::feedback::play(crate::feedback::Tone::Error);
+        }
+    }
+
     /// The Trash retention uses: Linux has no `trash` command, so it moves
     /// media to the freedesktop.org Trash itself; elsewhere Scrawl's own
     /// trasher does (the Recycle Bin on Windows, `/usr/bin/trash` on macOS).

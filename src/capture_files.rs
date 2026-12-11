@@ -27,3 +27,15 @@ fn write_and_copy(bundle: &Path) -> anyhow::Result<()> {
     let handoff = scrawl_capture::copy_files::prepare(bundle)?;
     scrawl_capture::win::clipboard::set_files_and_text(&handoff.files, Some(&handoff.text))
 }
+
+/// Pastes `bundle`'s folderless summary text inline, then attaches its contact
+/// sheet and keyframes as image files while the lab is on. `None` leaves the
+/// caller to run the default paste.
+pub(crate) fn paste_as_images_and_text(bundle: &Path) -> Option<anyhow::Result<()>> {
+    if cfg!(test) || !crate::labs::copy_capture_files() {
+        return None;
+    }
+    Some(scrawl_capture::handoff::paste_bundle_images_and_text(
+        bundle,
+    ))
+}

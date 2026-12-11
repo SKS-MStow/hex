@@ -41,18 +41,36 @@ pub fn prepare(bundle_dir: &Path) -> Result<Handoff> {
         return Err(error).with_context(|| format!("Could not write {}", transcript.display()));
     }
     let mut files = vec![transcript];
-    if !bundle.keyframes.is_empty()
-        && let Some(sheet) = inside(&directory, &bundle.contact_sheet)
-    {
-        files.push(sheet);
-    }
-    files.extend(frames(&directory.join("frames")));
-    if let Some(manifest) = scrawl_router::bundle::manifest_name(&directory)
-        .and_then(|name| inside(&directory, name))
+    files.extend(images(&directory, &bundle));
+    if let Some(manifest) =
+        scrawl_router::bundle::manifest_name(&directory).and_then(|name| inside(&directory, name))
     {
         files.push(manifest);
     }
     Ok(Handoff { text, files })
+}
+
+/// Lists only the capture's contact sheet and keyframes alongside its
+/// folderless summary text, without writing `transcript.md` or attaching the
+/// manifest. Used by two-step paste, where the text goes inline and the images
+/// follow as attachments.
+pub fn prepare_images(bundle_dir: &Path) -> Result<Handoff> {
+    let (directory, bundle) = crate::handoff::load_bundle(bundle_dir)?;
+    let text = attached_summary(&bundle);
+    let files = images(&directory, &bundle);
+    Ok(Handoff { text, files })
+}
+
+/// The contact sheet (when the capture has keyframes) followed by `frames/`.
+fn images(directory: &Path, bundle: &crate::model::ScrawlBundle) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    if !bundle.keyframes.is_empty()
+        && let Some(sheet) = inside(directory, &bundle.contact_sheet)
+    {
+        files.push(sheet);
+    }
+    files.extend(frames(&directory.join("frames")));
+    files
 }
 
 /// The capture's summary with no folder in its header, and with the line that
@@ -166,10 +184,11 @@ mod tests {
     }
 
     fn names(bundle: &Path, files: &[PathBuf]) -> Vec<String> {
+        let root = scrawl_router::bundle::plain_path(bundle.canonicalize().unwrap());
         files
             .iter()
             .map(|file| {
-                file.strip_prefix(bundle)
+                file.strip_prefix(&root)
                     .unwrap()
                     .to_string_lossy()
                     .replace('\\', "/")
@@ -196,7 +215,10 @@ mod tests {
         );
         let header = handoff.text.lines().next().unwrap();
         assert!(header.starts_with("[hex-annotate "), "{header}");
-        assert!(header.ends_with(']') && !header.ends_with(" · ]"), "{header}");
+        assert!(
+            header.ends_with(']') && !header.ends_with(" · ]"),
+            "{header}"
+        );
         assert!(!handoff.text.contains(&*bundle.to_string_lossy()));
         assert!(!handoff.text.contains("in that folder"));
         assert!(
@@ -209,7 +231,10 @@ mod tests {
             handoff.text
         );
         // The capture's own summary still names its folder.
-        assert_eq!(fs::read_to_string(bundle.join("summary.md")).unwrap(), "stale");
+        assert_eq!(
+            fs::read_to_string(bundle.join("summary.md")).unwrap(),
+            "stale"
+        );
     }
 
     #[test]
@@ -218,16 +243,32 @@ mod tests {
         fs::write(fixture.0.join("elsewhere.png"), b"not ours").unwrap();
         let bundle = fixture.bundle("../elsewhere.png");
 
-        let handoff = prepare(&bundle).unwrap();
+        assert!(inside(&bundle, "../elsewhere.png").is_none());
+        assert!(prepare(&bundle).is_err());
+        assert!(prepare_images(&bundle).is_err());
+    }
+
+    #[test]
+    fn a_capture_pastes_as_its_images_and_folderless_summary() {
+        let fixture = Fixture::new();
+        let bundle = fixture.bundle("contact-sheet.png");
+
+        let handoff = prepare_images(&bundle).unwrap();
 
         assert_eq!(
             names(&bundle, &handoff.files),
             [
-                "transcript.md",
+                "contact-sheet.png",
                 "frames/frame-000.png",
-                "frames/frame-001.png",
-                "scrawl.json"
+                "frames/frame-001.png"
             ]
+        );
+        assert!(!bundle.join(TRANSCRIPT).exists());
+        assert!(!handoff.text.contains(&*bundle.to_string_lossy()));
+        assert!(
+            handoff
+                .text
+                .contains("Look at the attached contact-sheet.png and frame images")
         );
     }
 }

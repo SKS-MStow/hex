@@ -128,8 +128,13 @@ fn run_hand_off(how: HandOff, bundle: &Path) -> anyhow::Result<()> {
 fn run_hand_off(how: HandOff, bundle: &Path) -> anyhow::Result<()> {
     match how {
         HandOff::Copy => copy_bundle(bundle),
-        HandOff::Paste => super::routing::router()
-            .run(|| scrawl_capture::handoff::paste_bundle_image_and_text(bundle)),
+        HandOff::Paste => {
+            if let Some(result) = crate::capture_files::paste_as_images_and_text(bundle) {
+                return result;
+            }
+            super::routing::router()
+                .run(|| scrawl_capture::handoff::paste_bundle_image_and_text(bundle))
+        }
         HandOff::Inspect => inspect(bundle),
     }
 }
